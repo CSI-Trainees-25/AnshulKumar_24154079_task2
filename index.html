@@ -21,7 +21,9 @@
             <input type="text" id="task-input" placeholder="What do you need to do?">
             <button id="add-task">
                 <i class="fas fa-plus"></i>
-            </button><br>
+                Create
+            </button>
+            <br>
             <label for="due-date">Due date:</label>
 
             <input
@@ -32,7 +34,7 @@
                 min="2025-09-01">
             
                 <br>
-            <label for="pet-select">Priority:</label>
+            <label for="priority">Priority:</label>
 <select name="priority" id="priority-select">
   <option value="">--Please choose--</option>
   <option value="High">High</option>
@@ -44,7 +46,7 @@
         </div>
 
         <div class="filters">
-            <span class="filter" data-filter="all">All</span>
+            <span class="filter active" data-filter="all">All</span>
             <span class="filter" data-filter="Active">Active</span>
             <span class="filter" data-filter="Completed">Completed</span>
         </div>
@@ -53,6 +55,16 @@
     <div class="todos-container">
         <ul id="todos-list">
             <!-- li items will be inserted -->
+             <li class="todo-item">
+                <label class="checkbox-container">
+                    <input type="checkbox" class="todo-checkbox">
+                    <span class="checkmark"></span>
+                </label>
+                <span class="todo-item-text">Study DSTL</span>
+                <button class="delete-btn">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+             </li>
         </ul>
 
         <div class="empty-state hidden">

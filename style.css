@@ -1,22 +1,53 @@
-label {
-  /* display: block; */
-  font:
-    1rem "Fira Sans",
-    sans-serif;
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
 
-input,
-label {
-  margin: 0.4rem 0;
+:root{
+    --primary: #7749f8;
+    --primary-light: #9775fa;
+    --dark: #212529;
+    --light: #f8f9fa;
+    --gray: #868e96;
+    --danger: #fa5252;
+    --success: #40c057;
 }
 
-label {
-  font-family: sans-serif;
-  font-size: 1rem;
-  padding-right: 10px;
+body{
+    font-family: sans-serif;
+    background-color: #f1f3f5;
+    min-height: 100vh;
+    display:flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    color: var(--dark);
 }
 
-select {
-  font-size: 0.9rem;
-  padding: 2px 5px;
+.app{
+    width: 100%;
+    max-width: 500px;
+    background-color: #fff;
+    border-radius: 11px;
+    overflow: hidden;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.4);
 }
+
+header{
+    background-color: var(--primary);
+    color: white;
+    padding: 20px 25px;
+}
+
+header h1{
+    font-size: 24px;
+    margin-bottom: 5px;
+    font-weight: 600;
+}
+
+header p{
+    font-size: 14px;
+    opacity: 0.9;
+}
+

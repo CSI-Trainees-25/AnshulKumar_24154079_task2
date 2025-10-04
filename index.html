@@ -1,85 +1,68 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>To-Do List</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>To-Do Task Scheduler</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="app">
-        <header>
-            <h1>
-                <i class="fa-solid fa-circle-check"></i>
-                TASKS
-            </h1>
-            <p id="date"></p>
-        </header>
+  
+  <div class="header">
+    <div class="logo">Task <button id="addTaskBtn">+</button></div>
+    <div class="stats">
+      <span id="totalTasks">0 Task</span> | 
+      <span id="inProgress">0 In progress</span> | 
+      <span id="doneTasks">0 Done</span>
+    </div>
+  </div>
 
-        <div class="todo-input">
-            <input type="text" id="task-input" placeholder="What do you need to do?">
-            <button id="add-task">
-                <i class="fas fa-plus"></i>
-                Create
-            </button>
-            <br>
-            <label for="due-date">Due date:</label>
-
-            <input
-                type="date"
-                id="due-date"
-                name="due-date"
-                value="2025-09-27"
-                min="2025-09-01">
-            
-                <br>
-            <label for="priority">Priority:</label>
-<select name="priority" id="priority-select">
-  <option value="">--Please choose--</option>
-  <option value="High">High</option>
-  <option value="Medium">Medium</option>
-  <option value="Low">Low</option>
-</select>
-
-
-        </div>
-
-        <div class="filters">
-            <span class="filter" data-filter="all">All</span>
-            <span class="filter" data-filter="Active">Active</span>
-            <span class="filter" data-filter="Completed">Completed</span>
-        </div>
+  
+  <div class="container">
     
+    <div class="left-panel">
+    
+      <div id="taskForm" class="task-form hidden">
+        <input type="text" id="taskName" placeholder="Task name">
+        <select id="taskStatus">
+          <option>Not Started</option>
+          <option>In Progress</option>
+          <option>Done</option>
+        </select>
+        <select id="taskPriority">
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+        </select>
+        <input type="datetime-local" id="taskDateTime">
+        <button id="createTask" class="btn-purple">Create</button>
+      </div>
 
-    <div class="todos-container">
-        <ul id="todos-list">
-            
-             <li class="todo-item">
-                <label class="checkbox-container">
-                    <input type="checkbox" class="todo-checkbox">
-                    <span class="checkmark"></span>
-                </label>
-                <span class="todo-item-text">Study DSTL</span>
-                <button class="delete-btn">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-             </li>
-        </ul>
-
-        <div class="empty-state hidden">
-            <i class="fa-solid fa-clipboard-list"></i>
-            <p>No tasks added yet !</p>
-        </div>
+    
+      <ul id="taskList" class="task-list"></ul>
     </div>
 
-    <footer>
-        <p id="items-left">0 items left</p>
-        <button id="clear-completed">Clear completed</button>
-    </footer>
-</div>
+
+    <div class="right-panel">
+      <h3>Do Now <span id="taskCounter">(0/0)</span></h3>
+      <div id="doNowContainer"></div>
+      <button id="setTimer" class="btn-purple">Set Timer</button>
+    </div>
+  </div>
 
 
-    <script src="script.js"></script>
+  <div class="controls">
+    <button id="startAll" class="btn-purple">Start All</button>
+    <button id="endEarly" class="btn-red">End Early</button>
+  </div>
+
+
+  <div id="summaryPage" class="summary hidden">
+    <h2>Summary</h2>
+    <ul id="summaryList"></ul>
+    <button onclick="location.reload()" class="btn-purple">Restart</button>
+  </div>
+
+  <script src="script.js"></script>
 </body>
 </html>

@@ -1,171 +1,176 @@
-const taskInput = document.getElementById("task-input");
-const addTaskBtn = document.getElementById("add-task");
-const todosList = document.getElementById("todos-list");
-const itemsLeft = document.getElementById("items-left");
-const clearCompletedBtn = document.getElementById("clear-completed");
-const emptyState = document.querySelector(".empty-state");
-const dateElement = document.getElementById("date");
-const filters = document.querySelectorAll(".filter");
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+let currentIndex = 0, running = false, timerRunning = false;
 
-let todos = [];
-let currentFilter = "all";
+const taskList = document.getElementById("taskList");
+const doNowContainer = document.getElementById("doNowContainer");
+const summaryPage = document.getElementById("summaryPage");
+const summaryList = document.getElementById("summaryList");
 
-addTaskBtn.addEventListener("click", () => {
-  addTodo(taskInput.value);
-});
-
-taskInput.addEventListener("keydown", (e) => {
-  if (e.key === "Enter") addTodo(taskInput.value);
-});
-
-clearCompletedBtn.addEventListener("click", clearCompleted);
-
-function addTodo(text) {
-  if (text.trim() === "") return;
-
-  const todo = {
-    id: Date.now(),
-    text,
-    completed: false,
-  };
-
-  todos.push(todo);
-
-  saveTodos();
-  renderTodos();
-  taskInput.value = "";
+function saveTasks() { localStorage.setItem("tasks", JSON.stringify(tasks)); }
+function updateStats() {
+  document.getElementById("totalTasks").innerText = tasks.length + " Task";
+  document.getElementById("inProgress").innerText = tasks.filter(t=>t.status==="In Progress").length + " In progress";
+  document.getElementById("doneTasks").innerText = tasks.filter(t=>t.status==="Done").length + " Done";
+  document.getElementById("taskCounter").innerText = `(${currentIndex}/${tasks.length})`;
 }
 
-function saveTodos() {
-  localStorage.setItem("todos", JSON.stringify(todos));
-  updateItemsCount();
-  checkEmptyState();
+
+function renderTasks() {
+  taskList.innerHTML = "";
+  tasks.forEach((task, index) => {
+    const li = document.createElement("li");
+    li.className = "task";
+    li.draggable = true;
+    li.innerHTML = `
+      <div>
+        <strong>${task.name}</strong>
+        <div class="meta">
+          <span class="status">${task.status}</span>
+          <span class="priority ${task.priority}">${task.priority}</span><br>
+          Duration: ${task.duration} mins<br>
+          Due: ${new Date(task.datetime).toLocaleString()}
+        </div>
+      </div>
+      <div>
+        <button onclick="completeTask(${index})" class="btn-purple">Complete</button>
+        <button onclick="skipTask(${index})" class="btn-red">Skip</button>
+      </div>
+    `;
+    taskList.appendChild(li);
+  });
+  updateStats();
 }
 
-function updateItemsCount() {
-  const uncompletedTodos = todos.filter((todo) => !todo.completed);
-  itemsLeft.textContent = `${uncompletedTodos?.length} item${
-    uncompletedTodos?.length !== 1 ? "s" : ""
-  } left`;
+
+function renderDoNow() {
+  doNowContainer.innerHTML = "";
+  if (currentIndex < tasks.length) {
+    let task = tasks[currentIndex];
+    let div = document.createElement("div");
+    div.className = "task";
+    div.innerHTML = `
+      <div>
+        <strong>${task.name}</strong>
+        <div class="meta">
+          <span class="status">${task.status}</span>
+          <span class="priority ${task.priority}">${task.priority}</span><br>
+          Duration: ${task.duration} mins<br>
+          Due: ${new Date(task.datetime).toLocaleString()}
+        </div>
+      </div>
+      <div>
+        <button onclick="completeTask(${currentIndex})" class="btn-purple">Complete</button>
+        <button onclick="skipTask(${currentIndex})" class="btn-red">Skip</button>
+      </div>
+    `;
+    doNowContainer.appendChild(div);
+  }
+  updateStats();
 }
 
-function checkEmptyState() {
-  const filteredTodos = filterTodos(currentFilter);
-  if (filteredTodos?.length === 0) emptyState.classList.remove("hidden");
-  else emptyState.classList.add("hidden");
+
+function addTask(name, status, priority, datetime, duration) {
+  tasks.push({ 
+    name, 
+    status, 
+    priority, 
+    datetime, 
+    duration: parseInt(duration, 10), 
+    completed: false, 
+    executed: null 
+  });
+  saveTasks(); renderTasks(); renderDoNow();
 }
 
-function filterTodos(filter) {
-  switch (filter) {
-    case "active":
-      return todos.filter((todo) => !todo.completed);
-    case "completed":
-      return todos.filter((todo) => todo.completed);
-    default:
-      return todos;
+
+document.getElementById("addTaskBtn").onclick = () => {
+  document.getElementById("taskForm").classList.toggle("hidden");
+};
+document.getElementById("createTask").onclick = () => {
+  const name = document.getElementById("taskName").value;
+  const status = document.getElementById("taskStatus").value;
+  const priority = document.getElementById("taskPriority").value;
+  const datetime = document.getElementById("taskDateTime").value;
+  const duration = document.getElementById("taskDuration").value;
+
+  if(!name || !datetime || !duration) return alert("Please fill all fields!");
+  addTask(name, status, priority, datetime, duration);
+  document.getElementById("taskForm").classList.add("hidden");
+};
+
+
+document.getElementById("startAll").onclick = () => { 
+  if(!running && tasks.length) { running = true; runNext(); } 
+};
+
+function runNext() {
+  if (currentIndex >= tasks.length) { endEarly(); return; }
+  let task = tasks[currentIndex];
+  let now = new Date(), scheduled = new Date(task.datetime);
+
+  if (now >= scheduled) {
+    startTask(task);
+  } else {
+    setTimeout(runNext, scheduled - now);
   }
 }
 
-function renderTodos() {
-  todosList.innerHTML = "";
 
-  const filteredTodos = filterTodos(currentFilter);
+function startTask(task) {
+  if(timerRunning) return;
 
-  filteredTodos.forEach((todo) => {
-    const todoItem = document.createElement("li");
-    todoItem.classList.add("todo-item");
-    if (todo.completed) todoItem.classList.add("completed");
+  alert("Running task: " + task.name);
+  task.executed = new Date().toLocaleString();
+  task.status = "In Progress";
+  saveTasks(); renderTasks(); renderDoNow();
 
-    const checkboxContainer = document.createElement("label");
-    checkboxContainer.classList.add("checkbox-container");
+  timerRunning = true;
+  setTimeout(() => {
+    task.status = "Done";
+    saveTasks(); renderTasks(); renderDoNow();
+    timerRunning = false;
+    currentIndex++;
+    if(running) setTimeout(runNext, 30000);
+  }, task.duration * 60000);
+}
 
-    const checkbox = document.createElement("input");
-    checkbox.type = "checkbox";
-    checkbox.classList.add("todo-checkbox");
-    checkbox.checked = todo.completed;
-    checkbox.addEventListener("change", () => toggleTodo(todo.id));
 
-    const checkmark = document.createElement("span");
-    checkmark.classList.add("checkmark");
+document.getElementById("setTimer").onclick = () => {
+  if(currentIndex < tasks.length) {
+    let task = tasks[currentIndex];
+    startTask(task);
+  }
+};
 
-    checkboxContainer.appendChild(checkbox);
-    checkboxContainer.appendChild(checkmark);
 
-    const todoText = document.createElement("span");
-    todoText.classList.add("todo-item-text");
-    todoText.textContent = todo.text;
+function completeTask(index) {
+  tasks[index].completed = true;
+  tasks[index].status = "Done";
+  tasks[index].executed = new Date().toLocaleString();
+  saveTasks(); renderTasks(); renderDoNow();
+}
+function skipTask(index) { 
+  currentIndex = index + 1; 
+  renderDoNow();
+  if(running) runNext(); 
+}
 
-    const deleteBtn = document.createElement("button");
-    deleteBtn.classList.add("delete-btn");
-    deleteBtn.innerHTML = '<i class="fas fa-times"></i>';
-    deleteBtn.addEventListener("click", () => deleteTodo(todo.id));
 
-    todoItem.appendChild(checkboxContainer);
-    todoItem.appendChild(todoText);
-    todoItem.appendChild(deleteBtn);
 
-    todosList.appendChild(todoItem);
+document.getElementById("endEarly").onclick = endEarly;
+function endEarly() {
+  running=false;
+  document.querySelector(".container").classList.add("hidden");
+  document.querySelector(".controls").classList.add("hidden");
+  summaryPage.classList.remove("hidden");
+  summaryList.innerHTML="";
+  tasks.forEach(task => {
+    let li=document.createElement("li");
+    li.textContent=`${task.name} - ${task.status} - Executed: ${task.executed||"Skipped"}`;
+    summaryList.appendChild(li);
   });
 }
 
-function clearCompleted() {
-  todos = todos.filter((todo) => !todo.completed);
-  saveTodos();
-  renderTodos();
-}
 
-function toggleTodo(id) {
-  todos = todos.map((todo) => {
-    if (todo.id === id) {
-      return { ...todo, completed: !todo.completed };
-    }
-
-    return todo;
-  });
-  saveTodos();
-  renderTodos();
-}
-
-function deleteTodo(id) {
-  todos = todos.filter((todo) => todo.id !== id);
-  saveTodos();
-  renderTodos();
-}
-
-function loadTodos() {
-  const storedTodos = localStorage.getItem("todos");
-  if (storedTodos) todos = JSON.parse(storedTodos);
-  renderTodos();
-}
-
-filters.forEach((filter) => {
-  filter.addEventListener("click", () => {
-    setActiveFilter(filter.getAttribute("data-filter"));
-  });
-});
-
-function setActiveFilter(filter) {
-  currentFilter = filter;
-
-  filters.forEach((item) => {
-    if (item.getAttribute("data-filter") === filter) {
-      item.classList.add("active");
-    } else {
-      item.classList.remove("active");
-    }
-  });
-
-  renderTodos();
-}
-
-function setDate() {
-  const options = { weekday: "long", month: "short", day: "numeric" };
-  const today = new Date();
-  dateElement.textContent = today.toLocaleDateString("en-US", options);
-}
-
-window.addEventListener("DOMContentLoaded", () => {
-  loadTodos();
-  updateItemsCount();
-  setDate();
-});
+renderTasks(); 
+renderDoNow();
